@@ -140,6 +140,16 @@ Dense-Iso-ViT
 
 ---
 
+## Example inputs
+
+The demo ships with six 512×512 test images in `examples/`:
+
+| urban | aerial | architecture |
+|---|---|---|
+| ![urban](examples/urban.png) | ![aerial](examples/aerial.png) | ![architecture](examples/architecture.png) |
+| **nature** | **portrait** | **texture** |
+| ![nature](examples/nature.png) | ![portrait](examples/portrait.png) | ![texture](examples/texture.png) |
+
 ## Run the demo locally
 
 ```bash
