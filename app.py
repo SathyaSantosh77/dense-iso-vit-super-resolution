@@ -1,3 +1,9 @@
+"""Gradio demo for Dense-Iso-ViT, a pure Vision Transformer for ×4 image super-resolution.
+
+The model keeps a constant 16×16 token grid through 4 stages, densely concatenates all stage outputs before the
+PixelShuffle head, and adds its output to a bilinear upscale of the input. The checkpoint is read from
+`sr_best_v4_resumed.pt` if present, otherwise downloaded from the Hugging Face Space.
+"""
 import os
 # patch gradio_client bug — "const" in bool raises TypeError
 import gradio_client.utils as _gcu
