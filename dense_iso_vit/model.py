@@ -7,6 +7,8 @@ import torch.nn.functional as F
 
 
 class PatchEmbedding(nn.Module):
+    """Non-overlapping patch_size×patch_size patches → tokens, plus a learned position embedding."""
+
     def __init__(self, in_channels=3, embed_dim=192, patch_size=4, img_size=64):
         super().__init__()
         self.in_channels = in_channels
@@ -55,6 +57,8 @@ class MultiHeadSelfAttention(nn.Module):
         return output
 
 class GDFN(nn.Module):
+    """Gated depthwise feed-forward: two 3×3 depthwise conv paths, one gating the other through GELU."""
+
     def __init__(self, embed_dim, ffn_expansion = 4, grid_size = 16):
         super().__init__()
         self.embed_dim = embed_dim
@@ -101,10 +105,13 @@ class TransformerBlock(nn.Module):
 
 
 class ImageSRTransformer(nn.Module):
+    """×4 SR network: 64×64 input → 256×256 output. All stages keep a 16×16 token grid; their outputs are
+    concatenated for the PixelShuffle head, and the result is added to a bicubic upscale of the input."""
+
     def __init__(self,
-                 embed_dims=[192, 256, 288, 384],
-                 num_heads=[6, 8, 6, 8],
-                 depths=[3, 3, 3, 3],
+                 embed_dims=(192, 256, 288, 384),
+                 num_heads=(6, 8, 6, 8),
+                 depths=(3, 3, 3, 3),
                  patch_size=4,
                  img_size=64):
         super().__init__()
