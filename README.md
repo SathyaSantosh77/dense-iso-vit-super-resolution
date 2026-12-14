@@ -160,6 +160,21 @@ python app.py
 The trained checkpoint (`sr_best_v4_resumed.pt`, 287 MB) is downloaded automatically from the
 [Hugging Face Space](https://huggingface.co/spaces/Sathya77/Dense-Iso-ViT-SR) on first start.
 
+### With Docker
+
+```bash
+docker build -t dense-iso-vit .
+docker run -p 7860:7860 dense-iso-vit
+```
+
+### Upscale a whole image from the command line
+
+```bash
+python upscale.py photo.png photo_x4.png
+```
+
+The image is cut into 64×64 tiles, each tile is upscaled ×4, and the tiles are stitched back together.
+
 ## Development history
 
 Built over 4 architecture versions (786K → 23.8M parameters). Along the way: diagnosed a spatial-compression
