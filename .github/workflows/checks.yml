@@ -12,7 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Python files compile
-        run: python -m py_compile app.py
-      - name: Notebooks are valid JSON
-        run: python -c "import json; [json.load(open(n, encoding='utf-8')) for n in []]; print('notebooks ok')"
+      - name: Install (CPU-only PyTorch)
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install pillow numpy pytest ruff
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (no weights downloaded)
+        run: pytest -q
