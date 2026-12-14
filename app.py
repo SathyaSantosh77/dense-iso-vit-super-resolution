@@ -4,7 +4,6 @@ The model keeps a constant 16×16 token grid through 4 stages, densely concatena
 PixelShuffle head, and adds its output to a bilinear upscale of the input. The checkpoint is read from
 `sr_best_v4_resumed.pt` if present, otherwise downloaded from the Hugging Face Space.
 """
-import os
 # patch gradio_client bug — "const" in bool raises TypeError
 import gradio_client.utils as _gcu
 _original_get_type = _gcu.get_type
@@ -28,7 +27,7 @@ from PIL import Image
 
 from dense_iso_vit.data import make_lr_hr_pair
 from dense_iso_vit.metrics import psnr, ssim
-from dense_iso_vit.model import ImageSRTransformer
+from dense_iso_vit.inference import load_model
 
 
 
@@ -37,19 +36,7 @@ from dense_iso_vit.model import ImageSRTransformer
 
 
 # ── Load model ────────────────────────────────────────────────────────────────
-model = ImageSRTransformer()
-CHECKPOINT = "sr_best_v4_resumed.pt"
-if not os.path.exists(CHECKPOINT):
-    # the 287 MB checkpoint lives on Hugging Face, not in git
-    from huggingface_hub import hf_hub_download
-    CHECKPOINT = hf_hub_download("Sathya77/Dense-Iso-ViT-SR", CHECKPOINT, repo_type="space")
-checkpoint = torch.load(
-    CHECKPOINT,
-    map_location="cpu",
-    weights_only=False
-)
-model.load_state_dict(checkpoint["model_state_dict"])
-model.eval()
+model, checkpoint = load_model()
 print(f"Model loaded — val PSNR: {checkpoint['val_psnr']:.2f} dB")
 
 
