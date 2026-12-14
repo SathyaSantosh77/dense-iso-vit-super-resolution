@@ -110,7 +110,8 @@ class ImageSRTransformer(nn.Module):
         super().__init__()
 
         self.embed_dims = embed_dims
-        self.grid_size = img_size // patch_size 
+        self.grid_size = img_size // patch_size
+        self.out_size = img_size * 4
 
         self.patch_embed = PatchEmbedding(embed_dim=embed_dims[0], patch_size=patch_size, img_size=img_size)
         self.stages = nn.ModuleList([
@@ -123,7 +124,7 @@ class ImageSRTransformer(nn.Module):
                     ])
 
         self.head = nn.Sequential(
-            nn.Conv2d(1120, 192, 3, padding=1),
+            nn.Conv2d(sum(embed_dims), 192, 3, padding=1),
             nn.LeakyReLU(0.2),
             nn.Conv2d(192, 768, 3, padding=1),
             nn.PixelShuffle(2),
@@ -152,5 +153,5 @@ class ImageSRTransformer(nn.Module):
         B, N, C = x.shape
         x = x.transpose(1,2).reshape(B, C, self.grid_size, self.grid_size)
         x = self.head(x)
-        base = F.interpolate(lr, size=(256, 256), mode="bicubic", align_corners=False)
+        base = F.interpolate(lr, size=(self.out_size, self.out_size), mode="bicubic", align_corners=False)
         return base + x
