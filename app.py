@@ -26,6 +26,7 @@ import math
 import numpy as np
 from PIL import Image
 
+from dense_iso_vit.data import make_lr_hr_pair
 from dense_iso_vit.metrics import psnr, ssim
 from dense_iso_vit.model import ImageSRTransformer
 
@@ -57,24 +58,9 @@ def run_sr(img_pil):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device)
  
-    img_pil = img_pil.convert("RGB")
-    w, h    = img_pil.size
- 
-    # ensure minimum 256×256 for centre crop
-    if w < 256 or h < 256:
-        scale_up = max(256 / w, 256 / h)
-        img_pil  = img_pil.resize(
-            (int(w * scale_up), int(h * scale_up)), Image.BICUBIC)
-        w, h = img_pil.size
- 
-    # centre crop 256×256 → ground truth
-    left = (w - 256) // 2
-    top  = (h - 256) // 2
-    gt   = img_pil.crop((left, top, left + 256, top + 256))
- 
-    # bicubic downscale → 64×64 LR
-    lr   = gt.resize((64, 64), Image.BICUBIC)
- 
+    # centre 256×256 crop as ground truth, bicubic ×4 downscale as the model input
+    lr, gt = make_lr_hr_pair(img_pil)
+
     lr_t = TF.to_tensor(lr).unsqueeze(0).to(device)
     gt_t = TF.to_tensor(gt).unsqueeze(0).to(device)
  
