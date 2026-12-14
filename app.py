@@ -6,6 +6,7 @@ PixelShuffle head, and adds its output to a bilinear upscale of the input. The c
 """
 # patch gradio_client bug — "const" in bool raises TypeError
 import gradio_client.utils as _gcu
+
 _original_get_type = _gcu.get_type
 
 def _patched_get_type(schema):
@@ -16,24 +17,15 @@ def _patched_get_type(schema):
 _gcu.get_type = _patched_get_type
 
 # now import gradio normally
+
 import gradio as gr
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 import torchvision.transforms.functional as TF
-import math
-import numpy as np
-from PIL import Image
 
 from dense_iso_vit.data import make_lr_hr_pair
-from dense_iso_vit.metrics import psnr, ssim
 from dense_iso_vit.inference import load_model
-
-
-
-
-
-
+from dense_iso_vit.metrics import psnr, ssim
 
 # ── Load model ────────────────────────────────────────────────────────────────
 model, checkpoint = load_model()
