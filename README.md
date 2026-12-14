@@ -42,7 +42,7 @@ Input [B, 3, 64, 64]
 
   → Dense concat: cat([h1, h2, h3, h4]) → [B, 256, 1120] → [B, 1120, 16, 16]
   → SR Head: fusion conv → 4× PixelShuffle → [B, 3, 256, 256]
-  → + F.interpolate(lr_img, 256×256) bilinear skip
+  → + F.interpolate(lr_img, 256×256) bicubic skip
   → Output [B, 3, 256, 256]
 ```
 
@@ -90,11 +90,11 @@ out_proj = Linear(hidden, embed_dim)
 x = out_proj(path_1(x) * F.gelu(path_2(x)))
 ```
 
-**Bilinear skip connection**
+**Bicubic skip connection**
 
 `output = F.interpolate(lr, 256×256) + vit_residual`
 
-The model learns a residual correction on top of a bilinear upscale of the
+The model learns a residual correction on top of a bicubic upscale of the
 input — not full reconstruction from scratch. Faster convergence, more stable
 training.
 
@@ -109,7 +109,7 @@ training.
 | Depths | [3, 3, 3, 3] — 12 blocks total |
 | Feed-forward | GDFN (gated depthwise conv) |
 | Feature routing | Dense concat all 4 stages |
-| Skip | Bilinear upscale + residual |
+| Skip | Bicubic upscale + residual |
 | Parameters | 23.8M |
 | Model size | 90.99 MB (fp32) |
 
