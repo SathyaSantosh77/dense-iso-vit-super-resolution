@@ -117,10 +117,23 @@ training.
 
 ## Results
 
+`python evaluate.py path/to/images/` shrinks each image ×4, upscales it back and compares whole images in RGB. On the
+100 DIV2K validation pictures in their ×4-reduced version (about 510 pixels wide):
+
+| Method | PSNR | SSIM |
+|---|---|---|
+| **Dense-Iso-ViT** | **24.86 dB** | **0.8334** |
+| Bicubic | 23.64 dB | 0.7624 |
+
+Per-image scores are in [results/div2k_valid_x4.csv](results/div2k_valid_x4.csv). These pictures are smaller and more
+detailed than the full-size DIV2K images, so do not compare these numbers with published full-size results.
+
+From the original training and evaluation runs:
+
 | Benchmark | PSNR | SSIM |
 |-----------|------|------|
-| DIV2K validation | **25.20 dB** | **0.8298** |
-| LSDIR (held-out) | **24.11 dB** | – |
+| DIV2K validation | 25.20 dB | 0.8298 |
+| LSDIR (validation, best epoch) | 24.11 dB | – |
 
 ---
 
@@ -135,8 +148,6 @@ gated depthwise feed-forward network GDFN ·
 dense inter-stage feature aggregation ·
 pure ViT image restoration ·
 Dense-Iso-ViT
-
----
 
 ---
 
@@ -173,7 +184,18 @@ docker run -p 7860:7860 dense-iso-vit
 python upscale.py photo.png photo_x4.png
 ```
 
-The image is cut into 64×64 tiles, each tile is upscaled ×4, and the tiles are stitched back together.
+The image is cut into 64×64 tiles that overlap by 16 pixels, each tile is upscaled ×4, and the tiles are blended where
+they meet so that no seams show. `--overlap 0` is faster.
+
+## Repository
+
+| File | What it is |
+|---|---|
+| `app.py` | Gradio demo (the same app as the live Space) |
+| `upscale.py` | Upscale an image file of any size |
+| `evaluate.py` | PSNR and SSIM on a folder of images, next to bicubic |
+| `dense_iso_vit/` | Model, checkpoint loading, tiling and metrics, with tests in `tests/` |
+| `results/` | Measured per-image scores |
 
 ## Development history
 
