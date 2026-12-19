@@ -19,7 +19,8 @@ def checkpoint_path(path: str = CHECKPOINT) -> str:
 
 def load_model(path: str = CHECKPOINT, device: str = "cpu"):
     """Build the network, load the trained weights and return (model in eval mode, checkpoint dict)."""
-    checkpoint = torch.load(checkpoint_path(path), map_location="cpu", weights_only=False)
+    # weights_only: never run code hidden in a downloaded file
+    checkpoint = torch.load(checkpoint_path(path), map_location="cpu", weights_only=True)
     model = ImageSRTransformer()
     model.load_state_dict(checkpoint["model_state_dict"])
     return model.to(device).eval(), checkpoint
