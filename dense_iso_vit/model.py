@@ -89,12 +89,12 @@ class GDFN(nn.Module):
 
 
 class TransformerBlock(nn.Module):
-    def __init__(self, embed_dim=192, num_heads=6, attn_drop=0.1):
+    def __init__(self, embed_dim=192, num_heads=6, attn_drop=0.1, grid_size=16):
         super().__init__()
         self.norm1  = nn.LayerNorm(embed_dim)
         self.norm2  = nn.LayerNorm(embed_dim)
         self.attn   = MultiHeadSelfAttention(embed_dim, num_heads, attn_drop)
-        self.ffn = GDFN(embed_dim)
+        self.ffn = GDFN(embed_dim, grid_size=grid_size)
         self.gamma1 = nn.Parameter(1e-4 * torch.ones(embed_dim))
         self.gamma2 = nn.Parameter(1e-4 * torch.ones(embed_dim))
 
@@ -116,13 +116,15 @@ class ImageSRTransformer(nn.Module):
                  img_size=64):
         super().__init__()
 
+        if patch_size != 4:
+            raise ValueError("patch_size must be 4: the head enlarges the token grid ×16, which is ×4 only then")
         self.embed_dims = embed_dims
         self.grid_size = img_size // patch_size
         self.out_size = img_size * 4
 
         self.patch_embed = PatchEmbedding(embed_dim=embed_dims[0], patch_size=patch_size, img_size=img_size)
         self.stages = nn.ModuleList([
-                            nn.ModuleList([TransformerBlock(embed_dims[i], num_heads[i]) 
+                            nn.ModuleList([TransformerBlock(embed_dims[i], num_heads[i], grid_size=self.grid_size)
                                            for _ in range(depths[i])]) for i in range(len(embed_dims))])
         
         self.projections = nn.ModuleList([
