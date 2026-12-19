@@ -1,7 +1,7 @@
 """Gradio demo for Dense-Iso-ViT, a pure Vision Transformer for ×4 image super-resolution.
 
 The model keeps a constant 16×16 token grid through 4 stages, densely concatenates all stage outputs before the
-PixelShuffle head, and adds its output to a bilinear upscale of the input. The checkpoint is read from
+PixelShuffle head, and adds its output to a bicubic upscale of the input. The checkpoint is read from
 `sr_best_v4_resumed.pt` if present, otherwise downloaded from the Hugging Face Space.
 """
 # patch gradio_client bug — "const" in bool raises TypeError
@@ -34,6 +34,8 @@ print(f"Model loaded — val PSNR: {checkpoint['val_psnr']:.2f} dB")
 
 # ── Inference ─────────────────────────────────────────────────────────────────
 def run_sr(img_pil):
+    if img_pil is None:          # the picture was cleared, or Run was pressed without one
+        return None, None, None, ""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device)
  
@@ -63,8 +65,8 @@ def run_sr(img_pil):
     metrics = (
         f"**LR baseline** — PSNR: {psnr_lr:.2f} dB | SSIM: {ssim_lr:.4f}\n\n"
         f"**SR output**   — PSNR: {psnr_sr:.2f} dB | SSIM: {ssim_sr:.4f}\n\n"
-        f"**Improvement** — ΔPSNR: +{psnr_sr - psnr_lr:.2f} dB | "
-        f"ΔSSIM: +{ssim_sr - ssim_lr:.4f}"
+        f"**Improvement** — ΔPSNR: {psnr_sr - psnr_lr:+.2f} dB | "
+        f"ΔSSIM: {ssim_sr - ssim_lr:+.4f}"
     )
  
     return to_pil(lr_display_t), to_pil(sr_t), gt, metrics
